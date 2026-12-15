@@ -30,6 +30,17 @@ Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesi�
 .\build.ps1      # → dist\shortcutkeyboard.exe
 ```
 
+## Elegir una aplicación instalada
+
+En el editor, al crear un atajo de tipo *Abrir programa*, el botón
+**Elegir de las aplicaciones instaladas…** muestra la misma lista que "Todas las
+aplicaciones" del menú Inicio: programas de escritorio, apps de la Microsoft Store,
+juegos de Steam y herramientas de Windows. Tiene buscador (sin importar tildes ni
+mayúsculas): escribe parte del nombre y pulsa Enter.
+
+Se ocultan desinstaladores, enlaces web y documentación. Si instalas algo nuevo con
+el editor abierto, pulsa *Actualizar lista*.
+
 ## Tipos de acción
 
 | `type` | Qué hace | Campos |
@@ -72,6 +83,7 @@ Log: `%APPDATA%\shortcutkeyboard\app.log`
 - `core/windows.py` – busca las ventanas de una app y las trae al frente
 - `core/autostart.py` – inicio con Windows (`HKCU\...\Run`)
 - `core/manager.py` – une configuración, listener y acciones (sin interfaz)
+- `core/apps.py` – lista de aplicaciones instaladas (`shell:AppsFolder`)
 - `core/input.py` – teclado simulado (`SendInput`) y portapapeles
 - `actions/dispatch.py` – ejecuta cualquier tipo de acción
 - `actions/launch.py` – abre `.exe`, documentos o apps de la Store (`shell:AppsFolder\...`)

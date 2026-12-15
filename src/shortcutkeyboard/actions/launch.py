@@ -46,7 +46,9 @@ def app_identity(action: LaunchAction) -> tuple[str | None, str | None]:
     prefix = "shell:appsfolder\\"
     if target.lower().startswith(prefix):
         aumid = target[len(prefix):]  # p. ej. Claude_pzs8sxrjxfjjc!Claude
-        return None, aumid.split("!", 1)[0]
+        if "!" in aumid:  # solo las apps de la Store tienen "familia!app"
+            return None, aumid.split("!", 1)[0]
+        return None, None
     if target.lower().endswith(".exe"):
         return target, None
     return None, None

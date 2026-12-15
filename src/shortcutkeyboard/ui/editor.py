@@ -92,9 +92,13 @@ class ActionPage(QWidget):
 
 class LaunchPage(ActionPage):
     action_type = LaunchAction
+    app_picked = Signal(str)  # nombre de la app elegida de la lista
 
     def __init__(self) -> None:
         super().__init__()
+        self._picked: tuple[str, str] | None = None  # (nombre, target) de la última app elegida
+        pick = QPushButton("Elegir de las aplicaciones instaladas…")
+        pick.clicked.connect(self._pick_app)
         self.target = QLineEdit()
         self.target.setPlaceholderText("C:\\ruta\\programa.exe  o  shell:AppsFolder\\...")
         self.args = QLineEdit()
@@ -106,10 +110,24 @@ class LaunchPage(ActionPage):
 
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        form.addRow("Aplicación:", pick)
         form.addRow("Programa:", _browse_row(self.target, self._browse))
         form.addRow("Argumentos:", self.args)
         form.addRow("Carpeta de trabajo:", self.cwd)
         form.addRow("", self.focus_existing)
+
+    def _pick_app(self) -> None:
+        from shortcutkeyboard.ui.app_picker import AppPickerDialog
+
+        dlg = AppPickerDialog(self)
+        if not dlg.exec() or dlg.selected is None:
+            return
+        action = dlg.selected.to_action()
+        self.target.setText(action.target)
+        self.args.setText(action.args)
+        self.cwd.clear()
+        self._picked = (dlg.selected.name, action.target)
+        self.app_picked.emit(dlg.selected.name)
 
     def _browse(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
@@ -136,7 +154,10 @@ class LaunchPage(ActionPage):
         )
 
     def suggested_name(self) -> str:
-        base = os.path.basename(self.target.text().strip())
+        target = self.target.text().strip()
+        if self._picked and self._picked[1] == target:
+            return self._picked[0]
+        base = os.path.basename(target)
         return os.path.splitext(base)[0]
 
 
@@ -264,6 +285,8 @@ class HotkeyDialog(QDialog):
             self.type_combo.addItem(page.action_type.LABEL, page.action_type.TYPE)
             self.stack.addWidget(page)
         self.type_combo.currentIndexChanged.connect(self.stack.setCurrentIndex)
+        self.pages[0].app_picked.connect(self._on_app_picked)
+        self._auto_name = ""  # último nombre puesto automáticamente
 
         keys_col = QVBoxLayout()
         keys_col.addWidget(self.keys)
@@ -295,6 +318,13 @@ class HotkeyDialog(QDialog):
             self.type_combo.setCurrentIndex(idx)
             self.pages[idx].load(hotkey.action)
         self._update_preview()
+
+    def _on_app_picked(self, name: str) -> None:
+        # Rellena el nombre salvo que el usuario haya escrito uno propio.
+        current = self.name.text().strip()
+        if not current or current == self._auto_name:
+            self.name.setText(name)
+            self._auto_name = name
 
     @property
     def page(self) -> ActionPage:
@@ -339,6 +369,9 @@ class EditorWindow(QDialog):
         self.setWindowTitle("Gestor de atajos")
         self.resize(860, 400)
         self.config = copy.deepcopy(config)
+        from shortcutkeyboard.ui.app_picker import prefetch
+
+        prefetch()
         self.report_error.connect(lambda t, m: QMessageBox.warning(self, t, m))
 
         self.table = QTableWidget(0, len(self.COLUMNS))
