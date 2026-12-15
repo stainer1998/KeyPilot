@@ -1,0 +1,86 @@
+# shortcutkeyboard
+
+Gestor de atajos de teclado globales para Windows. Vive en la bandeja del sistema.
+
+## Uso
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+.venv\Scripts\pythonw -m shortcutkeyboard   # sin consola
+```
+
+Atajos por defecto:
+
+| Atajo | Abre |
+|---|---|
+| `Ctrl+Alt+Shift+C` | Claude |
+| `Ctrl+Alt+Shift+V` | VS Code |
+| `Ctrl+Alt+Shift+O` | OBS Studio |
+
+Si la app ya está abierta, el atajo trae su ventana al frente en vez de abrir otra
+(si tiene varias, cada pulsación pasa a la siguiente). Se desactiva por atajo con
+`"focus_existing": false`.
+
+Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesión.
+
+## Generar el .exe
+
+```powershell
+.\build.ps1      # → dist\shortcutkeyboard.exe
+```
+
+## Tipos de acción
+
+| `type` | Qué hace | Campos |
+|---|---|---|
+| `launch` | Abre un programa, documento o app de la Store | `target`, `args`, `cwd`, `focus_existing` |
+| `url` | Abre una web en el navegador predeterminado | `url` (si falta `https://`, se añade) |
+| `text` | Escribe un texto en la ventana activa | `text`, `mode`: `paste` (por defecto) o `type` |
+| `command` | Ejecuta un comando con `cmd.exe` | `command`, `cwd`, `show_window` |
+
+```json
+{"name": "Claude web", "keys": "ctrl+alt+shift+w",
+ "action": {"type": "url", "url": "claude.ai"}},
+{"name": "Firma", "keys": "ctrl+alt+shift+f",
+ "action": {"type": "text", "text": "Un saludo,\nJavi", "mode": "paste"}},
+{"name": "Git pull", "keys": "ctrl+alt+shift+p",
+ "action": {"type": "command", "command": "git pull", "cwd": "E:\\proyecto", "show_window": true}}
+```
+
+Notas:
+- **text / paste**: pone el texto en el portapapeles, pulsa `Ctrl+V` y restaura lo que había
+  (solo si era texto). No queda en el historial de `Win+V`.
+- **text / type**: teclea carácter a carácter; sirve donde no se puede pegar. En apps hechas
+  con Qt los emojis pueden aparecer desordenados: usa `paste` para ellos.
+- En ambos modos el texto se escribe cuando sueltas las teclas del atajo.
+- **command** oculto (`show_window: false`): si termina con error, aparece un aviso con las
+  últimas líneas de la salida. Con `show_window: true` se abre una consola que queda abierta.
+
+## Configuración
+
+Se pueden cambiar de dos formas:
+- **Interfaz:** doble clic en el icono de la bandeja → *Gestionar atajos…*
+- **JSON:** menú → *Abrir config.json* (`%APPDATA%\shortcutkeyboard\config.json`). Al guardar se recarga solo.
+
+Log: `%APPDATA%\shortcutkeyboard\app.log`
+
+## Estructura
+
+- `core/parser.py` – `"ctrl+alt+c"` ⇄ modificadores + virtual-key
+- `core/listener.py` – `RegisterHotKey` de Windows en un hilo propio
+- `core/windows.py` – busca las ventanas de una app y las trae al frente
+- `core/autostart.py` – inicio con Windows (`HKCU\...\Run`)
+- `core/manager.py` – une configuración, listener y acciones (sin interfaz)
+- `core/input.py` – teclado simulado (`SendInput`) y portapapeles
+- `actions/dispatch.py` – ejecuta cualquier tipo de acción
+- `actions/launch.py` – abre `.exe`, documentos o apps de la Store (`shell:AppsFolder\...`)
+- `actions/simple.py` – acciones `url`, `text` y `command`
+- `config/` – modelo y lectura/escritura del JSON
+- `ui/` – bandeja y editor (PySide6)
+
+## Tests
+
+```powershell
+.venv\Scripts\pytest
+```
