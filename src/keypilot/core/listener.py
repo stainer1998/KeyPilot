@@ -14,7 +14,7 @@ from collections.abc import Callable
 from ctypes import wintypes
 from dataclasses import dataclass
 
-from shortcutkeyboard.core.parser import Combo
+from keypilot.core.parser import Combo
 
 log = logging.getLogger(__name__)
 

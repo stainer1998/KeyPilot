@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import logging
 
-from shortcutkeyboard.actions import launch, simple
-from shortcutkeyboard.actions.simple import Report
-from shortcutkeyboard.config.models import (
+from keypilot.actions import launch, simple
+from keypilot.actions.simple import Report
+from keypilot.config.models import (
     Action,
     CommandAction,
     LaunchAction,

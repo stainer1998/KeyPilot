@@ -8,8 +8,8 @@ import subprocess
 import threading
 from collections.abc import Callable
 
-from shortcutkeyboard.config.models import CommandAction, TextAction, UrlAction
-from shortcutkeyboard.core import input as kb
+from keypilot.config.models import CommandAction, TextAction, UrlAction
+from keypilot.core import input as kb
 
 log = logging.getLogger(__name__)
 

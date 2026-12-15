@@ -5,11 +5,11 @@ import time
 
 import pytest
 
-from shortcutkeyboard.actions.launch import plan
-from shortcutkeyboard.config import store
-from shortcutkeyboard.config.models import Config, ConfigError, Hotkey, LaunchAction, default_config
-from shortcutkeyboard.core.listener import Binding, HotkeyListener
-from shortcutkeyboard.core.parser import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, HotkeyParseError, parse
+from keypilot.actions.launch import plan
+from keypilot.config import store
+from keypilot.config.models import Config, ConfigError, Hotkey, LaunchAction, default_config
+from keypilot.core.listener import Binding, HotkeyListener
+from keypilot.core.parser import MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, HotkeyParseError, parse
 
 
 # --- parser -------------------------------------------------------------
@@ -133,8 +133,8 @@ def test_listener_reports_duplicate_registration():
 
 
 # --- traer al frente ----------------------------------------------------
-from shortcutkeyboard.actions.launch import app_identity  # noqa: E402
-from shortcutkeyboard.core.windows import pick_window  # noqa: E402
+from keypilot.actions.launch import app_identity  # noqa: E402
+from keypilot.core.windows import pick_window  # noqa: E402
 
 
 def test_app_identity():
@@ -164,13 +164,13 @@ def test_focus_existing_roundtrip():
 
 # --- inicio con Windows (en una clave de pruebas, no la real) -----------
 def test_autostart_roundtrip():
-    from shortcutkeyboard.core import autostart
+    from keypilot.core import autostart
 
-    key = r"Software\shortcutkeyboard-tests"
+    key = r"Software\KeyPilot-tests"
     autostart.disable(key_path=key)
     assert not autostart.is_enabled(key_path=key)
     autostart.enable("cmd", key_path=key)
     assert autostart.is_enabled(key_path=key)
     autostart.disable(key_path=key)
     assert not autostart.is_enabled(key_path=key)
-    assert "-m shortcutkeyboard" in autostart.startup_command()
+    assert "-m keypilot" in autostart.startup_command()

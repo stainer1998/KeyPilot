@@ -7,7 +7,7 @@ import os
 import subprocess
 from dataclasses import dataclass
 
-from shortcutkeyboard.config.models import LaunchAction
+from keypilot.config.models import LaunchAction
 
 log = logging.getLogger(__name__)
 
@@ -58,7 +58,7 @@ def run(action: LaunchAction) -> None:
     if action.focus_existing:
         exe, family = app_identity(action)
         if exe or family:
-            from shortcutkeyboard.core.windows import focus_app
+            from keypilot.core.windows import focus_app
 
             if focus_app(exe, family):
                 return

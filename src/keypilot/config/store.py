@@ -1,20 +1,41 @@
-"""Carga y guarda config.json en %APPDATA%\\shortcutkeyboard."""
+"""Carga y guarda config.json en %APPDATA%\\KeyPilot."""
 
 from __future__ import annotations
 
 import json
+import logging
 import os
+import shutil
 from pathlib import Path
 
-from shortcutkeyboard import APP_NAME
-from shortcutkeyboard.config.models import Config, ConfigError, default_config
+from keypilot import APP_NAME, LEGACY_APP_NAME
+from keypilot.config.models import Config, ConfigError, default_config
+
+log = logging.getLogger(__name__)
+
+
+def _appdata() -> Path:
+    return Path(os.environ.get("APPDATA") or str(Path.home()))
 
 
 def app_dir() -> Path:
-    base = os.environ.get("APPDATA") or str(Path.home())
-    d = Path(base) / APP_NAME
+    d = _appdata() / APP_NAME
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def migrate_legacy_config(base: Path | None = None) -> bool:
+    """Copia el config.json de la versión anterior (%APPDATA%\\shortcutkeyboard) si
+    todavía no hay uno de KeyPilot. La carpeta antigua no se toca. True si copió."""
+    base = base or _appdata()
+    old = base / LEGACY_APP_NAME / "config.json"
+    new = base / APP_NAME / "config.json"
+    if new.exists() or not old.exists():
+        return False
+    new.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(old, new)
+    log.info("Configuración migrada de %s a %s", old, new)
+    return True
 
 
 def config_path() -> Path:

@@ -6,7 +6,7 @@ import sys
 import winreg
 from pathlib import Path
 
-from shortcutkeyboard import APP_NAME
+from keypilot import APP_NAME, LEGACY_APP_NAME, MODULE_NAME
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 
@@ -18,7 +18,7 @@ def startup_command() -> str:
     # Desde el código fuente: pythonw para que no salga consola.
     exe = Path(sys.executable)
     pythonw = exe.with_name("pythonw.exe")
-    return f'"{pythonw if pythonw.exists() else exe}" -m {APP_NAME}'
+    return f'"{pythonw if pythonw.exists() else exe}" -m {MODULE_NAME}'
 
 
 def is_enabled(key_path: str = RUN_KEY, name: str = APP_NAME) -> bool:
@@ -47,3 +47,13 @@ def refresh_if_enabled() -> None:
     """Si el .exe se movió de carpeta, actualiza la ruta guardada."""
     if is_enabled():
         enable()
+
+
+def migrate_legacy(key_path: str = RUN_KEY) -> bool:
+    """Si la versión anterior (shortcutkeyboard) arrancaba con Windows, sustituye esa
+    entrada por la de KeyPilot. True si migró."""
+    if not is_enabled(key_path, LEGACY_APP_NAME):
+        return False
+    disable(key_path, LEGACY_APP_NAME)
+    enable(key_path=key_path)
+    return True

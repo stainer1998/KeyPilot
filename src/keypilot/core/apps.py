@@ -13,7 +13,7 @@ import os
 import subprocess
 from dataclasses import dataclass
 
-from shortcutkeyboard.config.models import LaunchAction
+from keypilot.config.models import LaunchAction
 
 log = logging.getLogger(__name__)
 

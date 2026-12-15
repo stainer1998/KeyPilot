@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "shortcutkeyboard"
+name = "keypilot"
 version = "0.1.0"
-description = "Gestor de atajos de teclado globales para Windows"
+description = "KeyPilot: gestor de atajos de teclado globales para Windows"
 requires-python = ">=3.11"
 dependencies = ["PySide6>=6.6"]
 
@@ -13,7 +13,7 @@ dependencies = ["PySide6>=6.6"]
 dev = ["pytest>=8", "pyinstaller>=6"]
 
 [project.gui-scripts]
-shortcutkeyboard = "shortcutkeyboard.main:main"
+keypilot = "keypilot.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

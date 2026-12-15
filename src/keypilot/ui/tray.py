@@ -9,12 +9,12 @@ from PySide6.QtCore import QFileSystemWatcher, QObject, QTimer, Signal
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from shortcutkeyboard.config import store
-from shortcutkeyboard.config.models import ConfigError
-from shortcutkeyboard.core import autostart
-from shortcutkeyboard.core.manager import HotkeyManager
-from shortcutkeyboard.ui.editor import EditorWindow
-from shortcutkeyboard.ui.icon import make_icon
+from keypilot.config import store
+from keypilot.config.models import ConfigError
+from keypilot.core import autostart
+from keypilot.core.manager import HotkeyManager
+from keypilot.ui.editor import EditorWindow
+from keypilot.ui.icon import make_icon
 
 log = logging.getLogger(__name__)
 
@@ -31,7 +31,7 @@ class TrayApp(QObject):
         self.error.connect(self._notify_error)
 
         self.tray = QSystemTrayIcon(make_icon(), self)
-        self.tray.setToolTip("Gestor de atajos")
+        self.tray.setToolTip("KeyPilot")
         self.tray.activated.connect(self._on_activated)
 
         menu = QMenu()
@@ -76,9 +76,9 @@ class TrayApp(QObject):
             self._notify_error("Algunos atajos no se activaron", "\n".join(warnings))
         elif initial:
             self.tray.showMessage(
-                "Gestor de atajos", f"{active} atajos activos", QSystemTrayIcon.MessageIcon.Information, 2500
+                "KeyPilot", f"{active} atajos activos", QSystemTrayIcon.MessageIcon.Information, 2500
             )
-        self.tray.setToolTip(f"Gestor de atajos — {active} activos")
+        self.tray.setToolTip(f"KeyPilot — {active} activos")
 
     def _on_file_changed(self, _path: str) -> None:
         if not self._editor_open:

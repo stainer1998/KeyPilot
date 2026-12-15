@@ -1,6 +1,6 @@
-from shortcutkeyboard.actions.launch import app_identity
-from shortcutkeyboard.config.models import LaunchAction
-from shortcutkeyboard.core.apps import InstalledApp, list_installed_apps, parse_apps, shorten_path
+from keypilot.actions.launch import app_identity
+from keypilot.config.models import LaunchAction
+from keypilot.core.apps import InstalledApp, list_installed_apps, parse_apps, shorten_path
 
 RAW = [
     {"name": "Visual Studio Code", "id": "Microsoft.VisualStudioCode",

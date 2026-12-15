@@ -29,8 +29,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from shortcutkeyboard.actions.dispatch import execute
-from shortcutkeyboard.config.models import (
+from keypilot.actions.dispatch import execute
+from keypilot.config.models import (
     Action,
     CommandAction,
     Config,
@@ -40,7 +40,7 @@ from shortcutkeyboard.config.models import (
     TextAction,
     UrlAction,
 )
-from shortcutkeyboard.core.parser import HotkeyParseError, parse
+from keypilot.core.parser import HotkeyParseError, parse
 
 _QT_KEY_NAMES = {"meta": "win", "pgup": "pageup", "pgdown": "pagedown"}
 
@@ -117,7 +117,7 @@ class LaunchPage(ActionPage):
         form.addRow("", self.focus_existing)
 
     def _pick_app(self) -> None:
-        from shortcutkeyboard.ui.app_picker import AppPickerDialog
+        from keypilot.ui.app_picker import AppPickerDialog
 
         dlg = AppPickerDialog(self)
         if not dlg.exec() or dlg.selected is None:
@@ -366,10 +366,10 @@ class EditorWindow(QDialog):
 
     def __init__(self, config: Config, parent: QWidget | None = None):
         super().__init__(parent)
-        self.setWindowTitle("Gestor de atajos")
+        self.setWindowTitle("KeyPilot")
         self.resize(860, 400)
         self.config = copy.deepcopy(config)
-        from shortcutkeyboard.ui.app_picker import prefetch
+        from keypilot.ui.app_picker import prefetch
 
         prefetch()
         self.report_error.connect(lambda t, m: QMessageBox.warning(self, t, m))

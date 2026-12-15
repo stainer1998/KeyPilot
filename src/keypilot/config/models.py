@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar
 from urllib.parse import urlparse
 
-from shortcutkeyboard.core.parser import Combo, HotkeyParseError, parse
+from keypilot.core.parser import Combo, HotkeyParseError, parse
 
 CONFIG_VERSION = 1
 

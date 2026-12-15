@@ -2,6 +2,6 @@
 
 import sys
 
-from shortcutkeyboard.main import main
+from keypilot.main import main
 
 sys.exit(main())

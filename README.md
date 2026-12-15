@@ -1,4 +1,4 @@
-# shortcutkeyboard
+# KeyPilot
 
 Gestor de atajos de teclado globales para Windows. Vive en la bandeja del sistema.
 
@@ -7,7 +7,7 @@ Gestor de atajos de teclado globales para Windows. Vive en la bandeja del sistem
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -e ".[dev]"
-.venv\Scripts\pythonw -m shortcutkeyboard   # sin consola
+.venv\Scripts\pythonw -m keypilot   # sin consola
 ```
 
 Atajos por defecto:
@@ -27,7 +27,7 @@ Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesi�
 ## Generar el .exe
 
 ```powershell
-.\build.ps1      # → dist\shortcutkeyboard.exe
+.\build.ps1      # → dist\KeyPilot.exe
 ```
 
 ## Elegir una aplicación instalada
@@ -72,9 +72,9 @@ Notas:
 
 Se pueden cambiar de dos formas:
 - **Interfaz:** doble clic en el icono de la bandeja → *Gestionar atajos…*
-- **JSON:** menú → *Abrir config.json* (`%APPDATA%\shortcutkeyboard\config.json`). Al guardar se recarga solo.
+- **JSON:** menú → *Abrir config.json* (`%APPDATA%\KeyPilot\config.json`). Al guardar se recarga solo.
 
-Log: `%APPDATA%\shortcutkeyboard\app.log`
+Log: `%APPDATA%\KeyPilot\app.log`
 
 ## Estructura
 
@@ -96,3 +96,11 @@ Log: `%APPDATA%\shortcutkeyboard\app.log`
 ```powershell
 .venv\Scripts\pytest
 ```
+
+## Actualizar desde *shortcutkeyboard*
+
+KeyPilot se llamaba antes *shortcutkeyboard*. La primera vez que arranca:
+- Copia `%APPDATA%\shortcutkeyboard\config.json` a `%APPDATA%\KeyPilot\` (si aún no hay
+  configuración de KeyPilot). La carpeta antigua no se borra.
+- Si la versión anterior arrancaba con Windows, sustituye esa entrada por la de KeyPilot.
+- Si la versión anterior sigue abierta, pide cerrarla (usarían los mismos atajos).

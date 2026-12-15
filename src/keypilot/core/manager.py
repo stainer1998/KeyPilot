@@ -6,9 +6,9 @@ import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 
-from shortcutkeyboard.actions.dispatch import execute
-from shortcutkeyboard.config.models import Config, Hotkey
-from shortcutkeyboard.core.listener import Binding, HotkeyListener
+from keypilot.actions.dispatch import execute
+from keypilot.config.models import Config, Hotkey
+from keypilot.core.listener import Binding, HotkeyListener
 
 log = logging.getLogger(__name__)
 

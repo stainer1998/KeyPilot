@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtGui import QGuiApplication
 
-from shortcutkeyboard.ui.icon import make_pixmap
+from keypilot.ui.icon import make_pixmap
 
 app = QGuiApplication(sys.argv)
 out = Path(__file__).with_name("icon.ico")

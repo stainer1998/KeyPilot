@@ -23,7 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from shortcutkeyboard.core.apps import InstalledApp, list_installed_apps
+from keypilot.core.apps import InstalledApp, list_installed_apps
 
 log = logging.getLogger(__name__)
 

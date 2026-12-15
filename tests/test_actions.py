@@ -2,13 +2,13 @@ import threading
 
 import pytest
 
-from shortcutkeyboard.actions.simple import (
+from keypilot.actions.simple import (
     CREATE_NEW_CONSOLE,
     CREATE_NO_WINDOW,
     command_line,
     run_command,
 )
-from shortcutkeyboard.config.models import (
+from keypilot.config.models import (
     CommandAction,
     Config,
     ConfigError,
@@ -18,7 +18,7 @@ from shortcutkeyboard.config.models import (
     UrlAction,
     action_from_dict,
 )
-from shortcutkeyboard.core import input as kb
+from keypilot.core import input as kb
 
 
 # --- modelo --------------------------------------------------------------
