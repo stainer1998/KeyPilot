@@ -1,0 +1,5 @@
+<!-- KeyPilot · icono simplificado para 16–32 px (bandeja, ICO pequeño): sin el contorno interior. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="currentColor"/>
+  <path d="M32 12 L49 50 L32 40.5 L15 50 Z" fill="#F9FAFB" stroke="#F9FAFB" stroke-width="2" stroke-linejoin="round"/>
+</svg>

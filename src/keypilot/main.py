@@ -7,7 +7,7 @@ import logging
 import sys
 from logging.handlers import RotatingFileHandler
 
-from keypilot import APP_NAME, LEGACY_APP_NAME
+from keypilot import APP_NAME, LEGACY_APP_NAME, __version__
 from keypilot.config import store
 
 _MUTEX_NAME = f"Local\\{APP_NAME}-single-instance"
@@ -62,18 +62,28 @@ def main() -> int:
 
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    app.setApplicationDisplayName(APP_NAME)
+    app.setApplicationVersion(__version__)
     app.setQuitOnLastWindowClosed(False)
+
+    from keypilot.config import settings as app_settings
+    from keypilot.core import autostart
+    from keypilot.ui import resources
+    from keypilot.ui.themes import theme_manager
+
+    # El tema va antes de cualquier ventana (también de los avisos de abajo).
+    settings = app_settings.load()
+    theme_manager.install(app, settings.theme)
+    app.setWindowIcon(resources.app_icon())
+
     if not QSystemTrayIcon.isSystemTrayAvailable():
         QMessageBox.critical(None, APP_NAME, "La bandeja del sistema no está disponible.")
         return 1
 
-    from keypilot.core import autostart
-    from keypilot.ui.icon import make_icon
-
-    app.setWindowIcon(make_icon())
-
     if _legacy_instance_running():
-        QMessageBox.warning(
+        from keypilot.ui.dialogs import messages
+
+        messages.warn(
             None,
             APP_NAME,
             "La versión anterior (shortcutkeyboard) sigue abierta y usa los mismos atajos.\n\n"
@@ -92,7 +102,7 @@ def main() -> int:
     except OSError:
         logging.exception("Error migrando desde la versión anterior")
 
-    tray = TrayApp(app)
+    tray = TrayApp(app, settings)
     tray.start()
     logging.info("Configuración: %s", store.config_path())
     return app.exec()

@@ -5,7 +5,6 @@ from __future__ import annotations
 import logging
 import os
 import threading
-import unicodedata
 
 from PySide6.QtCore import QFileInfo, QObject, QSize, Qt, Signal
 from PySide6.QtWidgets import (
@@ -18,23 +17,21 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QStyle,
     QVBoxLayout,
     QWidget,
 )
 
 from keypilot.core.apps import InstalledApp, list_installed_apps
+from keypilot.ui import resources
+from keypilot.ui.search import fold
+from keypilot.ui.style_util import styled
+from keypilot.ui.themes import tokens as T
+from keypilot.ui.themes.theme_manager import tokens
 
 log = logging.getLogger(__name__)
 
 _cache: list[InstalledApp] | None = None
 _KIND_LABEL = {"desktop": "Programa", "store": "App de Microsoft Store", "other": "Acceso directo"}
-
-
-def _fold(text: str) -> str:
-    """Minúsculas y sin tildes, para buscar "calcu" y encontrar "Calculadora"."""
-    nfkd = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in nfkd if not unicodedata.combining(c))
 
 
 def prefetch() -> None:
@@ -82,7 +79,10 @@ class AppPickerDialog(QDialog):
         self._apps: list[InstalledApp] = []
 
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Buscar…")
+        self.search.setPlaceholderText("Buscar aplicación…")
+        self.search.setProperty("role", "search")
+        self.search.setAccessibleName("Buscar aplicación")
+        self.search.addAction(resources.icon("search", tokens()["text_muted"], 16), QLineEdit.ActionPosition.LeadingPosition)
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
 
@@ -92,9 +92,9 @@ class AppPickerDialog(QDialog):
         self.list.itemDoubleClicked.connect(lambda _item: self._accept())
         self.list.currentRowChanged.connect(self._update_buttons)
 
-        self.status = QLabel()
-        self.status.setStyleSheet("color: gray")
+        self.status = styled(QLabel(), role="small")
         refresh = QPushButton("Actualizar lista")
+        refresh.setIcon(resources.icon("refresh", tokens()["text_muted"], 16))
         refresh.clicked.connect(lambda: self._load(force=True))
         bottom_row = QHBoxLayout()
         bottom_row.addWidget(self.status, 1)
@@ -103,10 +103,16 @@ class AppPickerDialog(QDialog):
         self.buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
         )
+        ok = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        ok.setText("Elegir")
+        ok.setProperty("variant", "primary")
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
         self.buttons.accepted.connect(self._accept)
         self.buttons.rejected.connect(self.reject)
 
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(T.CONTENT_MARGIN, T.CONTENT_MARGIN, T.CONTENT_MARGIN, T.CONTENT_MARGIN)
+        layout.setSpacing(12)
         layout.addWidget(self.search)
         layout.addWidget(self.list)
         layout.addLayout(bottom_row)
@@ -131,8 +137,8 @@ class AppPickerDialog(QDialog):
         _cache = apps
         self._apps = apps
         self.list.clear()
-        store_icon = self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon)
-        other_icon = self.style().standardIcon(QStyle.StandardPixmap.SP_FileLinkIcon)
+        store_icon = resources.icon("grid", tokens()["text_muted"], 24)
+        other_icon = resources.icon("external", tokens()["text_muted"], 24)
         for app in apps:
             if app.exe:
                 icon = self._icons.icon(QFileInfo(os.path.expandvars(app.exe)))
@@ -140,7 +146,7 @@ class AppPickerDialog(QDialog):
                 icon = store_icon if app.kind == "store" else other_icon
             item = QListWidgetItem(icon, app.name)
             item.setData(Qt.ItemDataRole.UserRole, app)
-            item.setData(Qt.ItemDataRole.UserRole + 1, _fold(app.name))
+            item.setData(Qt.ItemDataRole.UserRole + 1, fold(app.name))
             item.setToolTip(f"{_KIND_LABEL[app.kind]}\n{app.exe or app.target or app.app_id}")
             self.list.addItem(item)
         self._filter(self.search.text())
@@ -148,7 +154,7 @@ class AppPickerDialog(QDialog):
 
     # --- búsqueda y selección -------------------------------------------
     def _filter(self, text: str) -> None:
-        needle = _fold(text.strip())
+        needle = fold(text.strip())
         visible = 0
         first_visible = -1
         for row in range(self.list.count()):

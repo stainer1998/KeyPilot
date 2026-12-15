@@ -1,0 +1,7 @@
+<!-- KeyPilot · icono de aplicación (48 px o más). La placa usa currentColor:
+     esmeralda (#10B981) normalmente, gris (#6B7280) en pausa. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="currentColor"/>
+  <rect x="14" y="14" width="36" height="36" rx="9" fill="none" stroke="#F9FAFB" stroke-width="4.5"/>
+  <path d="M32 21.5 L40.5 40 L32 35 L23.5 40 Z" fill="#F9FAFB" stroke="#F9FAFB" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

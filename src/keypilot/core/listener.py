@@ -43,6 +43,23 @@ MOD_NOREPEAT = 0x4000
 ERROR_HOTKEY_ALREADY_REGISTERED = 1409
 
 
+_PROBE_ID = 0xBFFF  # último id válido para aplicaciones; no lo usa el listener (empieza en 1)
+
+
+def probe_available(combo: Combo) -> bool:
+    """¿Está libre la combinación ahora mismo? Intenta registrarla y la libera al instante.
+
+    Solo consulta: no deja nada registrado. Es fiable para detectar atajos de OTRAS
+    aplicaciones cuando el motor de KeyPilot está en pausa; no detecta combinaciones que
+    Windows reserva sin registrarlas (p. ej. Win+L), por eso False = "en uso" y True =
+    "no se ha detectado conflicto", nunca "garantizado".
+    """
+    if user32.RegisterHotKey(None, _PROBE_ID, combo.modifiers | MOD_NOREPEAT, combo.vk):
+        user32.UnregisterHotKey(None, _PROBE_ID)
+        return True
+    return False
+
+
 @dataclass(frozen=True)
 class Binding:
     combo: Combo

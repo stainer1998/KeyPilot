@@ -22,7 +22,27 @@ Si la app ya está abierta, el atajo trae su ventana al frente en vez de abrir o
 (si tiene varias, cada pulsación pasa a la siguiente). Se desactiva por atajo con
 `"focus_existing": false`.
 
-Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesión.
+Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesión
+(también en *Configuración*).
+
+## Ventana de KeyPilot
+
+Doble clic en el icono de la bandeja (o menú → *Abrir KeyPilot*). Tiene tres pantallas:
+
+- **Atajos:** tabla con buscador (sin importar tildes ni mayúsculas), ordenación por
+  columna, interruptor *Activo* por fila y las acciones *Añadir*, *Editar*, *Eliminar* y
+  *Probar*. Teclado: `Intro` edita, `Supr` elimina, `Espacio` activa o desactiva y la tecla
+  Menú abre el menú contextual. Los cambios se aplican con **Guardar cambios**; *Cancelar*
+  los descarta. Si cierras con la X habiendo cambios, pregunta antes de descartarlos.
+- **Configuración:** inicio con Windows, aviso al arrancar, tema (oscuro, claro o según el
+  sistema) y acceso a `config.json` y a la carpeta de datos. Se aplica al momento y se
+  guarda en `%APPDATA%\KeyPilot\settings.json` (aparte de los atajos).
+- **Acerca de:** versión y tecnologías.
+
+Mientras la ventana está abierta los atajos quedan en pausa, para poder grabar
+combinaciones que ya están en uso. Al editar un atajo se avisa si la combinación ya la usa
+otro atajo activo o si otra aplicación la tiene registrada. `Win+…` no se puede grabar
+desde la ventana (Windows abre el menú Inicio): escríbelo en `config.json`.
 
 ## Generar el .exe
 
@@ -30,16 +50,19 @@ Menú de la bandeja → *Iniciar con Windows* para que arranque al iniciar sesi�
 .\build.ps1      # → dist\KeyPilot.exe
 ```
 
+Genera antes el icono (`resources\branding\app_icon.ico`, 16–256 px, desde los SVG) y la
+información de versión del `.exe` (desde `keypilot.__version__`, la única fuente de la versión).
+
 ## Elegir una aplicación instalada
 
-En el editor, al crear un atajo de tipo *Abrir programa*, el botón
+Al crear un atajo de tipo *Abrir programa*, el botón
 **Elegir de las aplicaciones instaladas…** muestra la misma lista que "Todas las
 aplicaciones" del menú Inicio: programas de escritorio, apps de la Microsoft Store,
 juegos de Steam y herramientas de Windows. Tiene buscador (sin importar tildes ni
 mayúsculas): escribe parte del nombre y pulsa Enter.
 
 Se ocultan desinstaladores, enlaces web y documentación. Si instalas algo nuevo con
-el editor abierto, pulsa *Actualizar lista*.
+la ventana abierta, pulsa *Actualizar lista*.
 
 ## Tipos de acción
 
@@ -71,7 +94,7 @@ Notas:
 ## Configuración
 
 Se pueden cambiar de dos formas:
-- **Interfaz:** doble clic en el icono de la bandeja → *Gestionar atajos…*
+- **Interfaz:** doble clic en el icono de la bandeja → pantalla *Atajos*.
 - **JSON:** menú → *Abrir config.json* (`%APPDATA%\KeyPilot\config.json`). Al guardar se recarga solo.
 
 Log: `%APPDATA%\KeyPilot\app.log`
@@ -88,8 +111,10 @@ Log: `%APPDATA%\KeyPilot\app.log`
 - `actions/dispatch.py` – ejecuta cualquier tipo de acción
 - `actions/launch.py` – abre `.exe`, documentos o apps de la Store (`shell:AppsFolder\...`)
 - `actions/simple.py` – acciones `url`, `text` y `command`
-- `config/` – modelo y lectura/escritura del JSON
-- `ui/` – bandeja y editor (PySide6)
+- `config/` – modelo y lectura/escritura del JSON; `settings.py` para las preferencias
+- `ui/` – bandeja, ventana principal y sistema de diseño (PySide6). Ver
+  [docs/design-system.md](docs/design-system.md)
+- `resources/` – fuentes (OFL), iconos SVG y marca que usa la app en ejecución
 
 ## Tests
 
