@@ -252,25 +252,6 @@ class Config:
 
 
 def default_config() -> Config:
-    """Configuración inicial: Claude, VS Code y OBS."""
-    return Config(
-        hotkeys=[
-            Hotkey(
-                name="Claude",
-                keys="ctrl+alt+shift+c",
-                action=LaunchAction(target="shell:AppsFolder\\Claude_pzs8sxrjxfjjc!Claude"),
-            ),
-            Hotkey(
-                name="VS Code",
-                keys="ctrl+alt+shift+v",
-                action=LaunchAction(
-                    target="%LOCALAPPDATA%\\Programs\\Microsoft VS Code\\Code.exe"
-                ),
-            ),
-            Hotkey(
-                name="OBS Studio",
-                keys="ctrl+alt+shift+o",
-                action=LaunchAction(target="C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe"),
-            ),
-        ]
-    )
+    """Configuración inicial: vacía. Cada persona crea sus atajos (la ventana muestra
+    «Aún no tienes atajos» con el botón para añadir el primero)."""
+    return Config()

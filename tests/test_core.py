@@ -37,24 +37,28 @@ def test_parse_invalid(text):
 
 
 # --- config -------------------------------------------------------------
-def test_default_config_has_three_apps():
-    names = [h.name for h in default_config().hotkeys]
-    assert names == ["Claude", "VS Code", "OBS Studio"]
-    assert default_config().conflicts() == []
+def test_default_config_is_empty():
+    assert default_config().hotkeys == []
 
 
 def test_roundtrip(tmp_path):
     path = tmp_path / "config.json"
-    cfg = default_config()
+    cfg = Config(
+        hotkeys=[
+            Hotkey("VS Code", "ctrl+alt+shift+v", LaunchAction("%LOCALAPPDATA%\\Programs\\Code.exe")),
+            Hotkey("Claude", "ctrl+alt+shift+c", LaunchAction("shell:AppsFolder\\Claude_x!Claude"), enabled=False),
+        ]
+    )
     store.save(cfg, path)
     assert store.load(path) == cfg
 
 
-def test_load_creates_default(tmp_path):
+def test_load_creates_empty_config(tmp_path):
     path = tmp_path / "config.json"
     cfg = store.load(path)
     assert path.exists()
-    assert len(cfg.hotkeys) == 3
+    assert cfg.hotkeys == []
+    assert store.load(path) == cfg  # el archivo vacío creado se vuelve a leer sin errores
 
 
 def test_invalid_keys_reports_position(tmp_path):

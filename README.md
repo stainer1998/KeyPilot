@@ -10,15 +10,10 @@ python -m venv .venv
 .venv\Scripts\pythonw -m keypilot   # sin consola
 ```
 
-Atajos por defecto:
+La primera vez empieza sin atajos: doble clic en el icono de la bandeja → *Añadir atajo*.
+Si vienes de *shortcutkeyboard*, se importan los que tenías.
 
-| Atajo | Abre |
-|---|---|
-| `Ctrl+Alt+Shift+C` | Claude |
-| `Ctrl+Alt+Shift+V` | VS Code |
-| `Ctrl+Alt+Shift+O` | OBS Studio |
-
-Si la app ya está abierta, el atajo trae su ventana al frente en vez de abrir otra
+En los atajos de tipo *Abrir programa*, si la app ya está abierta, el atajo trae su ventana al frente en vez de abrir otra
 (si tiene varias, cada pulsación pasa a la siguiente). Se desactiva por atajo con
 `"focus_existing": false`.
 

@@ -100,9 +100,11 @@ class TrayApp(QObject):
         if warnings:
             self._notify_error("Algunos atajos no se activaron", "\n".join(warnings))
         elif initial and self.settings.startup_notification:
-            self.tray.showMessage(
-                APP_NAME, f"{self._active(cfg)} atajos activos", QSystemTrayIcon.MessageIcon.Information, 2500
-            )
+            if cfg.hotkeys:
+                text = f"{self._active(cfg)} atajos activos"
+            else:  # primera vez: aún no hay atajos
+                text = "Aún no tienes atajos. Haz doble clic en este icono para crear el primero."
+            self.tray.showMessage(APP_NAME, text, QSystemTrayIcon.MessageIcon.Information, 4000)
         self._update_tooltip(cfg)
 
     @staticmethod
