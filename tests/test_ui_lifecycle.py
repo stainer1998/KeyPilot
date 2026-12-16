@@ -145,6 +145,21 @@ def test_tray_save_applies_and_resumes(env, qapp):
     assert tray.pause_action.isEnabled() and tray.reload_action.isEnabled()
 
 
+def test_reload_after_save_does_not_reapply(env, qapp):
+    tray, manager = _tray(qapp)
+    tray.open_window()
+    tray.window.shortcuts.model.set_enabled(0, False)
+    tray.window.save()
+    tray.reload()  # lo que dispara el watcher al detectar el guardado
+    assert manager.calls == ["pause", "apply", "resume"]
+
+    cfg = store.load(store.config_path())  # un cambio real en el archivo sí se aplica
+    cfg.hotkeys[0].enabled = True
+    store.save(cfg, store.config_path())
+    tray.reload()
+    assert manager.calls[-1] == "apply"
+
+
 def test_tray_cancel_resumes_without_saving(env, qapp):
     tray, manager = _tray(qapp)
     tray.open_window()

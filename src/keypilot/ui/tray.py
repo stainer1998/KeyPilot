@@ -90,6 +90,11 @@ class TrayApp(QObject):
         except ConfigError as e:
             self._notify_error("Error en config.json", str(e))
             return
+        if not initial and cfg.to_dict() == self.manager.config.to_dict():
+            # El aviso del watcher tras guardar desde la ventana (o un guardado sin cambios):
+            # ya está aplicado, no hace falta volver a registrar los atajos.
+            self._watch_again()
+            return
         warnings = self.manager.apply(cfg)
         self._watch_again()
         if warnings:
